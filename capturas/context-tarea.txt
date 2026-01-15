@@ -1,0 +1,215 @@
+Saltar a contenido
+logo
+HE - Proyectos
+Proyecto 3
+
+Búsqueda
+
+Inicio
+Proyecto 1
+Proyecto 2
+Proyecto 3
+Proyecto 4
+Proyecto 5
+Proyecto 6
+Proyecto 7
+Proyecto 8
+Proyecto 9
+Proyecto 10
+
+
+Proyecto: Talent ScoutTech
+
+
+Los dos ataques más frecuentes son los ataques basados en malwares y a aplicaciones web
+
+Fundamentación Teórica
+Una auditoría de seguridad web implica la identificación de vulnerabilidades en activos web, incluidas páginas web, plataformas corporativas, intranets, e-commerce, APIs y otros componentes web. Utiliza metodologías de análisis de seguridad reconocidas internacionalmente, como OWASP, y técnicas complementarias para evaluar controles de seguridad y la resistencia de los activos web a entradas de datos anómalas. Las auditorías pueden realizarse de forma anónima o autenticada, con el objetivo de listar vulnerabilidades, evaluar controles de seguridad y ofrecer recomendaciones detalladas para su mitigación.
+
+La auditoría de seguridad web permite:
+
+Identificar vulnerabilidades tanto en la configuración de los servidores web como en las aplicaciones, incluyendo inyecciones y otras técnicas avanzadas.
+Realizar pruebas de seguridad especializadas para diferentes activos web y tecnologías.
+Detectar el uso de software y frameworks vulnerables.
+Revelar debilidades en la lógica de negocio de las aplicaciones que no son detectables mediante herramientas automáticas.
+Objetivos del proyecto
+Los objetivos del proyecto son:
+
+Identificar y explorar vulnerabilidades web, utilizando un enfoque de pentesting web meticuloso y detallado.
+
+Desarrollar e implementar recomendaciones de mitigación robustas, basándose en las mejores prácticas actuales y las guías de OWASP.
+
+Descripción del proyecto
+Talent ScoutTech, desarrollada por ACME, es una aplicación web diseñada para revolucionar la forma en que se descubren y evalúan talentos deportivos. Esta plataforma permite a los usuarios añadir jugadores interesantes a una base de datos y anexar comentarios sobre su idoneidad para la contratación. Aunque los comentarios no pueden ser editados, los perfiles de los jugadores sí pueden ser actualizados, reflejando cambios como el equipo al que pertenecen.
+
+El objetivo principal de este proyecto es auditar Talent ScoutTech, identificando vulnerabilidades críticas en su código y configuración. La aplicación presenta desafíos significativos en términos de seguridad, tanto para proteger los datos de los usuarios como la información de los jugadores. Utilizaréis vuestras habilidades técnicas y conocimientos en pentesting para analizar estas debilidades y proponer soluciones efectivas basadas en las mejores prácticas de seguridad, incluyendo las guías de OWASP.
+
+Parte 1 - SQLi
+La página no permite añadir jugadores a usuarios no autenticados, un formulario nos exige que introduzcamos un usuario y contraseña válidos. Lo primero que haremos es comprobar que este formulario es vulnerable a una inyección y aprovecharlo para saltarnos esta protección.
+
+a) Dad un ejemplo de combinación de usuario y contraseña que provoque un error en la consulta SQL generada por este formulario. Apartir del mensaje de error obtenido, decid cuál es la consulta SQL que se ejecuta, cuál de los campos introducidos al formulario utiliza y cuál no.
+
+
+
+b) Gracias a la SQL Injection del apartado anterior, sabemos que este formulario es vulnerable y conocemos el nombre de los campos de la tabla “users”. Para tratar de impersonar a un usuario, nos hemos descargado un diccionario que contiene algunas de las contraseñas más utilizadas (se listan a continuación):
+
+password
+123456
+12345678
+1234
+qwerty
+12345678
+dragon
+Dad un ataque que, utilizando este diccionario, nos permita impersonar un usuario de esta aplicación y acceder en nombre suyo. Tened en cuenta que no sabéis ni cuántos usuarios hay registrados en la aplicación, ni los nombres de estos.
+
+
+
+c) Si vais a private/auth.php, veréis que en la función areUserAndPasswordValid, se utiliza “SQLite3::escapeString()”, pero, aun así, el formulario es vulnerable a SQL Injections, explicad cuál es el error de programación de esta función y como lo podéis corregir.
+
+
+
+d) Si habéis tenido éxito con el apartado b), os habéis autenticado utilizando el usuario luis (si no habéis tenido éxito, podéis utilizar la contraseña 1234 para realizar este apartado). Con el objetivo de mejorar la imagen de la jugadora Candela Pacheco, le queremos escribir un buen puñado de comentarios positivos, pero no los queremos hacer todos con la misma cuenta de usuario.
+
+Para hacer esto, en primer lugar habéis hecho un ataque de fuerza bruta sobre eldirectorio del servidor web (por ejemplo, probando nombres de archivo) y habéis encontrado el archivo add\_comment.php~. Estos archivos seguramente se han creado como copia de seguridad al modificar el archivo “.php” original directamente al servidor. En general, los servidores web no interpretan (ejecuten) los archivos .php~ sino que los muestran como archivos de texto sin interpretar.
+
+Esto os permite estudiar el código fuente de add\_comment.php y encontrar una vulnerabilidad para publicar mensajes en nombre de otros usuarios. ¿Cuál es esta vulnerabilidad, y cómo es el ataque que utilizáis para explotarla?
+
+
+
+Parte 2 - XSS
+En vistas de los problemas de seguridad que habéis encontrado, empezáis a sospechar que esta aplicación quizás es vulnerable a XSS (Cross Site Scripting).
+
+a) Para ver si hay un problema de XSS, crearemos un comentario que muestre un alert de Javascript siempre que alguien consulte el/los comentarios de aquel jugador (show_comments.php). Dad un mensaje que genere un «alert»de Javascript al consultar el listado de mensajes.
+
+
+
+b) Por qué dice &amp; cuando miráis un link (como elque aparece a la portada de esta aplicación pidiendo que realices un donativo) con parámetros GETdentro de código html si en realidad el link es sólo con "&" ?
+
+
+
+c) Explicad cuál es el problema de show\_comments.php, y cómo lo arreglaríais. Para resolver este apartado, podéis mirar el código fuente de esta página.
+
+
+
+d) Descubrid si hay alguna otra página que esté afectada por esta misma vulnerabilidad. En caso positivo, explicad cómo lo habéis descubierto.
+
+
+
+Parte 3 - Control de acceso, autenticación y sesiones de usuarios
+a) En el ejercicio 1, hemos visto cómo era inseguro el acceso de los usuarios a la aplicación. En la página de register.php tenemos el registro de usuario. ¿Qué medidas debemos implementar para evitar que el registro sea inseguro? Justifica esas medidas e implementa las medidas que sean factibles en este proyecto.
+
+b) En el apartado de login de la aplicación, también deberíamos implantar una serie de medidas para que sea seguro el acceso, (sin contar la del ejercicio 1.c). Como en el ejercicio anterior, justifica esas medidas e implementa las que sean factibles y necesarias (ten en cuenta las acciones realizadas en el register). Puedes mirar en la carpeta private
+
+c) Volvemos a la página de register.php, vemos que está accesible para cualquier usuario, registrado o sin registrar. Al ser una aplicación en la cual no debería dejar a los usuarios registrarse, qué medidas podríamos tomar para poder gestionarlo e implementa las medidas que sean factibles en este proyecto.
+
+d) Al comienzo de la práctica hemos supuesto que la carpeta private no tenemos acceso, pero realmente al configurar el sistema en nuestro equipo de forma local. ¿Se cumple esta condición? ¿Qué medidas podemos tomar para que esto no suceda?
+
+e) Por último, comprobando el flujo de la sesión del usuario. Analiza si está bien asegurada la sesión del usuario y que no podemos suplantar a ningún usuario. Si no está bien asegurada, qué acciones podríamos realizar e implementarlas.
+
+Parte 4 - Servidores web
+¿Qué medidas de seguridad se implementariaís en el servidor web para reducir el riesgo a ataques?
+
+Parte 5 - CSRF
+Ahora ya sabemos que podemos realizar un ataque XSS. Hemos preparado el siguiente enlace: http://web.pagos/donate.php?amount=100&receiver=attacker, mediante el cual, cualquiera que haga click hará una donación de 100€ al nuestro usuario (con nombre 'attacker') de la famosa plataforma de pagos online 'web.pagos' (Nota: como en realidad esta es una dirección inventada, vuestro navegador os devolverá un error 404).
+
+a) Editad un jugador para conseguir que, en el listado de jugadores list\_players.php aparezca, debajo del nombre de su equipo y antes de show/add comments un botón llamado Profile que corresponda a un formulario que envíe a cualquiera que haga clic sobre este botón a esta dirección que hemos preparado.
+
+
+
+b) Una vez lo tenéis terminado, pensáis que la eficacia de este ataque aumentaría si no necesitara que elusuario pulse un botón. Con este objetivo, cread un comentario que sirva vuestros propósitos sin levantar ninguna sospecha entre los usuarios que consulten los comentarios sobre un jugador (show\_comments.php).
+
+
+
+c) Pero web.pagos sólo gestiona pagos y donaciones entre usuarios registrados, puesto que, evidentemente, le tiene que restar los 100€ a la cuenta de algún usuario para poder añadirlos a nuestra cuenta.
+
+Explicad qué condición se tendrá que cumplir por que se efectúen las donaciones de los usuarios que visualicen el mensaje del apartado anterior o hagan click en el botón del apartado a).
+
+
+
+d) Si web.pagos modifica la página donate.phpdpara que reciba los parámetros a través de POST, quedaría blindada contra este tipo de ataques? En caso negativo, preparad un mensaje que realice un ataque equivalente al de la apartado b) enviando los parámetros “amount” i “receiver” por POST.
+
+
+
+Aplicación a auditar
+La web sobre la que trata este ejercicio se puede encontrar en el archivo Web_Talent-ScoutTech.zip. Para hacerla funcionar se puede usar un servidor web apache con php y sqlite3. En Debian/Ubuntu los paquetes a instalar son: sqlite3, php5-sqlite, php5, y apache2. Para Windows o OSX, se recomienda usar XAMPP, en este caso, hay que activar la extensión SQLLite3 modificando el archivo xampp/php/php.ini, o bien utilizar el IDE de PHP Storm. En general, un error habitual a la hora de ponerla en funcionamiento es no dar al archivo de base de datos los permisos necesarios.
+
+Los archivos dentro del archivo comprimido están separados entre los que son accesibles a través del servidor web y los que no lo son (todos son accesibles para elservidor web, pero no todos los sirve en Internet). Se entiende que los archivos de la carpeta web están situados en un host cualquiera (por ejemplo, http://localhost:80). Los archivos que hay en la raíz son accesibles y los que están en la carpeta private no lo son, por lo tanto, ninguna solución puede basarse en información que se haya obtenido a partir de los archivos de la carpeta private excepto que el enunciado lo pida explícitamente.
+
+Formato y entrega
+El proyecto se entregará en formato Markdown, incluyendo:
+
+Informe técnico, respuestas a las preguntas planteadas.
+
+Informe de pentesting realizado.
+
+Enlace al código corregido.
+
+Asegúrate de que los enlaces a GitHub sean accesibles públicamente para permitir la revisión del proyecto.
+
+Algunas aclaraciones:
+
+Las respuestas sin justificación, que sean una copia de una fuente de información y/o que no contengan las referencias utilizadas, no recibirán puntuación. (véase la nota sobre propiedad intelectual al final del documento)
+Cualquier entrega que no cumpla algunos de los puntos indicadas en éste apartado, no será corregida.
+Evaluación del proyecto
+Criterio 5d) Se han identificado y explotado vulnerabilidades web en la aplicación auditada.
+Parte 1: SQLi
+
+Indicador	Excelente	Muy Bueno	Bueno	Aceptable	Insuficiente
+Identificación de vulnerabilidad SQLi (apartado a) - 2pt	Identifica la vulnerabilidad de manera precisa, justificando el análisis y detallando la consulta SQL generada. (2pt)	Identifica la vulnerabilidad y detalla parcialmente la consulta SQL generada. (1.5pt)	Identifica la vulnerabilidad de forma general, con una justificación básica. (1pt)	Identificación limitada de la vulnerabilidad, con poca justificación técnica. (0.5pt)	No identifica la vulnerabilidad ni analiza la consulta SQL generada. (0pt)
+Ataque mediante diccionario (apartado b) - 2pt	Realiza un ataque efectivo usando el diccionario y detalla el proceso con precisión. (2pt)	Realiza un ataque usando el diccionario y explica el proceso de forma adecuada. (1.5pt)	Realiza un ataque básico con el diccionario, con explicaciones generales. (1pt)	Realiza un ataque mínimo, con detalles poco claros. (0.5pt)	No realiza el ataque o no usa el diccionario de manera efectiva. (0pt)
+Análisis del uso de escapeString (apartado c) - 2pt	Explica detalladamente el error en escapeString, justificando por qué sigue siendo vulnerable y proponiendo mejoras. (2pt)	Explica el error en escapeString y propone una mejora útil pero menos detallada. (1.5pt)	Explica el error de forma general y propone una mejora básica. (1pt)	Explicación mínima del error, sin una mejora clara. (0.5pt)	No analiza el error ni propone mejoras. (0pt)
+Ataque al archivo add_comment.php~ (apartado d) - 2pt	Identifica y explota la vulnerabilidad del archivo, describiendo el proceso con claridad. (2pt)	Identifica la vulnerabilidad del archivo y detalla parcialmente la explotación. (1.5pt)	Identifica la vulnerabilidad de forma general, con un análisis básico. (1pt)	Identificación limitada de la vulnerabilidad, con poca claridad en el ataque. (0.5pt)	No identifica ni explota la vulnerabilidad del archivo. (0pt)
+Profundidad y claridad de las explicaciones (global) - 2pt	Explicaciones completas, claras y justificadas en todas las respuestas. (2pt)	Explicaciones claras y justificadas, aunque menos completas. (1.5pt)	Explicaciones generales y básicas, con justificaciones limitadas. (1pt)	Explicaciones mínimas, con poca claridad o justificación. (0.5pt)	Explicaciones confusas, incompletas o ausentes. (0pt)
+Criterio 5c) Se ha analizado el flujo de interacciones entre navegador y aplicación web, identificando problemas de seguridad y proponiendo soluciones.
+Parte 2: XSS
+
+Indicador	Excelente	Muy Bueno	Bueno	Aceptable	Insuficiente
+Inyección de XSS en comentarios (apartado a) - 2pt	Identifica y demuestra un ataque XSS funcional, explicando el impacto del alert. (2pt)	Demuestra un ataque XSS funcional, con explicaciones útiles pero menos detalladas. (1.5pt)	Identifica y realiza un ataque XSS básico, con justificación general. (1pt)	Realiza un ataque XSS mínimo, con poca claridad. (0.5pt)	No realiza ni justifica un ataque XSS funcional. (0pt)
+Análisis del uso de "&" en links (apartado b) - 2pt	Explica detalladamente el uso de entidades HTML en links y su impacto en seguridad. (2pt)	Explica el uso de entidades HTML en links, con algunos detalles menos claros. (1.5pt)	Explica de forma básica el uso de entidades HTML, sin entrar en detalles de seguridad. (1pt)	Explicación mínima y superficial sobre el uso de entidades HTML. (0.5pt)	No analiza ni explica el uso de entidades HTML en links. (0pt)
+Corrección de problemas en show_comments.php (apartado c) - 2pt	Identifica y propone medidas detalladas para corregir la vulnerabilidad XSS. (2pt)	Identifica la vulnerabilidad y propone medidas claras pero menos detalladas. (1.5pt)	Identifica la vulnerabilidad con medidas básicas para mitigarla. (1pt)	Identificación limitada de la vulnerabilidad, con medidas mínimas. (0.5pt)	No identifica ni propone medidas para corregir la vulnerabilidad. (0pt)
+Descubrimiento de otras páginas afectadas (apartado d) - 2pt	Encuentra y analiza todas las páginas afectadas, explicando el método utilizado. (2pt)	Encuentra varias páginas afectadas, con análisis útil pero menos exhaustivo. (1.5pt)	Encuentra algunas páginas afectadas, con análisis general del método usado. (1pt)	Descubre páginas afectadas de manera mínima, sin justificación clara. (0.5pt)	No encuentra ni analiza otras páginas afectadas. (0pt)
+Profundidad y claridad de las explicaciones (global) - 2pt	Explicaciones completas, claras y justificadas en todas las respuestas. (2pt)	Explicaciones claras y justificadas, aunque menos completas. (1.5pt)	Explicaciones generales y básicas, con justificaciones limitadas. (1pt)	Explicaciones mínimas, con poca claridad o justificación. (0.5pt)	Explicaciones confusas, incompletas o ausentes. (0pt)
+Criterio 5a) Se han analizado los sistemas de autenticación de la aplicación web, destacando sus debilidades y fortalezas, e implementado mejoras.
+Parte 3: Control de acceso, autenticación y sesiones de usuarios
+
+Indicador	Excelente	Muy Bueno	Bueno	Aceptable	Insuficiente
+Análisis del registro de usuario (apartado a) - 2pt	Identifica todas las vulnerabilidades del registro y propone medidas justificadas y directamente aplicables. (2pt)	Identifica las principales vulnerabilidades del registro y propone medidas justificadas. (1.5pt)	Identifica algunas vulnerabilidades básicas y propone medidas generales. (1pt)	Identifica una vulnerabilidad, pero las medidas son superficiales o poco justificadas. (0.5pt)	No identifica vulnerabilidades ni propone medidas adecuadas. (0pt)
+Análisis y mejora del login (apartado b) - 2pt)	Identifica todas las debilidades del login, proponiendo e implementando mejoras detalladas y justificadas. (2pt)	Identifica las principales debilidades del login y propone mejoras justificadas. (1.5pt)	Identifica algunas debilidades básicas del login y propone mejoras generales. (1pt)	Identifica una debilidad del login, pero las mejoras son superficiales o poco justificadas. (0.5pt)	No identifica debilidades del login ni propone medidas adecuadas. (0pt)
+Gestión del acceso al registro (apartado c) - 2pt)	Propone medidas completas y prácticas para gestionar el acceso a la página de registro, implementándolas correctamente. (2pt)	Propone medidas claras y útiles para gestionar el acceso al registro, aunque con menos detalle. (1.5pt)	Propone medidas generales para gestionar el acceso al registro, con implementación básica. (1pt)	Propuestas mínimas para gestionar el acceso, con implementación limitada. (0.5pt)	No propone ni implementa medidas para gestionar el acceso al registro. (0pt)
+Protección de la carpeta private (apartado d) - 2pt)	Analiza completamente la situación e implementa medidas efectivas para proteger la carpeta private. (2pt)	Analiza la situación e implementa medidas útiles, aunque menos completas. (1.5pt)	Analiza parcialmente la situación e implementa medidas generales. (1pt)	Análisis superficial e implementación mínima de medidas. (0.5pt)	No analiza ni implementa medidas para proteger la carpeta private. (0pt)
+Aseguramiento de la sesión de usuario (apartado e) - 2pt)	Analiza exhaustivamente la seguridad de las sesiones, implementando mejoras detalladas y justificadas. (2pt)	Analiza la seguridad de las sesiones, proponiendo mejoras útiles y justificadas. (1.5pt)	Análisis básico de las sesiones, con medidas generales propuestas. (1pt)	Análisis superficial con medidas mínimas o poco justificadas. (0.5pt)	No analiza ni implementa mejoras en la seguridad de las sesiones. (0pt)
+Criterio 5b) Se ha realizado un inventario de elementos del servidor y propuestas de medidas de seguridad.
+Parte 4: Seguridad del servidor
+
+Indicador	Excelente	Muy Bueno	Bueno	Aceptable	Insuficiente
+Inventario del servidor (único apartado) - 10pt	Realiza un inventario exhaustivo y detalla medidas específicas para proteger cada componente. (10pt)	Realiza un inventario detallado con medidas útiles para la mayoría de los componentes. (7.5pt)	Realiza un inventario general, con medidas aplicables pero limitadas. (5pt)	Inventario básico, con medidas mínimas para la protección de algunos componentes. (2.5pt)	No realiza un inventario adecuado ni propone medidas útiles. (0pt)
+Criterio 5e) Se han usado herramientas de explotación de vulnerabilidades web para diseñar y realizar ataques CSRF.
+Parte 5: CSRF
+
+Indicador	Excelente	Muy Bueno	Bueno	Aceptable	Insuficiente
+Botón en listado de jugadores (apartado a) - 2pt	Implementa el botón "Profile" correctamente, redirigiendo al link del ataque. (2pt)	Implementa el botón "Profile" con funcionalidad clara pero menos detallada. (1.5pt)	Implementa un botón básico que redirige al link del ataque. (1pt)	Implementa un botón limitado o con funcionalidad mínima. (0.5pt)	No implementa el botón "Profile" correctamente. (0pt)
+Ataque mediante comentario malicioso (apartado b) - 2pt	Diseña un comentario que ejecuta el ataque sin levantar sospechas, explicando el proceso. (2pt)	Diseña un comentario funcional, con explicaciones menos detalladas. (1.5pt)	Diseña un comentario básico para ejecutar el ataque. (1pt)	Diseña un comentario mínimo, con poca claridad en la funcionalidad. (0.5pt)	No diseña ni explica un comentario funcional para el ataque. (0pt)
+Condiciones de la donación (apartado c) - 2pt	Identifica todas las condiciones necesarias para que la donación sea efectiva. (2pt)	Identifica varias condiciones necesarias, con explicaciones claras. (1.5pt)	Identifica algunas condiciones básicas, con explicaciones generales. (1pt)	Identificación mínima de las condiciones necesarias. (0.5pt)	No identifica las condiciones necesarias para la donación. (0pt)
+Ataque con POST (apartado d) - 2pt	Diseña un ataque funcional con parámetros enviados por POST, explicando el proceso. (2pt)	Diseña un ataque funcional, con explicaciones útiles pero menos detalladas. (1.5pt)	Diseña un ataque básico con parámetros enviados por POST. (1pt)	Diseña un ataque mínimo con funcionalidad limitada. (0.5pt)	No diseña ni explica un ataque funcional con POST. (0pt)
+Profundidad y claridad de las explicaciones (global) - 2pt	Explicaciones completas, claras y justificadas en todas las respuestas. (2pt)	Explicaciones claras y justificadas, aunque menos completas. (1.5pt)	Explicaciones generales y básicas, con justificaciones limitadas. (1pt)	Explicaciones mínimas, con poca claridad o justificación. (0.5pt)	Explicaciones confusas, incompletas o ausentes. (0pt)
+Criterio 5f) Se ha realizado la búsqueda y explotación de vulnerabilidades web mediante herramientas software y se ha documentado en el informe de pentesting.
+Informe Pentesting
+
+Indicador	Excelente	Muy Bueno	Bueno	Aceptable	Insuficiente
+Estructura y claridad del informe (2pt)	Informe bien estructurado, claro y coherente, que facilita la comprensión del proceso de pentesting. (2pt)	Informe claro y estructurado, aunque con pequeños errores o áreas de mejora. (1.5pt)	Informe adecuado, con algunas omisiones en la estructura o claridad. (1pt)	Informe con problemas significativos de estructura o claridad, pero entendible. (0.5pt)	Informe desorganizado o confuso, que dificulta su comprensión. (0pt)
+Calidad del análisis (2pt)	Análisis profundo y detallado de los hallazgos, justificando claramente las vulnerabilidades y sus impactos. (2pt)	Análisis adecuado con detalles claros, aunque menos profundos o completos. (1.5pt)	Análisis básico que identifica vulnerabilidades pero sin entrar en profundidad. (1pt)	Análisis superficial, con identificaciones limitadas o poco claras. (0.5pt)	Análisis inadecuado o ausencia de justificación de los hallazgos. (0pt)
+Propuestas de mitigación (2pt)	Propuestas prácticas, detalladas y basadas en las mejores prácticas de seguridad. (2pt)	Propuestas claras y útiles, aunque con menos detalle o alcance. (1.5pt)	Propuestas generales, con orientación limitada para la mitigación. (1pt)	Propuestas mínimas o poco claras para la mitigación. (0.5pt)	No se proponen medidas aplicables para mitigar las vulnerabilidades. (0pt)
+Categorización de vulnerabilidades (CVE, CVSS, etc.) (2pt)	Clasifica todas las vulnerabilidades usando estándares como CVE y CVSS, con explicaciones detalladas. (2pt)	Clasifica la mayoría de las vulnerabilidades correctamente, con explicaciones claras. (1.5pt)	Clasifica algunas vulnerabilidades con explicaciones básicas o generales. (1pt)	Clasificación limitada o con errores significativos, y explicaciones poco claras. (0.5pt)	No clasifica vulnerabilidades o no utiliza estándares adecuados. (0pt)
+Calidad del lenguaje técnico y descripciones (2pt)	Lenguaje técnico preciso y profesional, con descripciones completas y claras. (2pt)	Lenguaje técnico adecuado y descripciones claras, con algunas áreas de mejora. (1.5pt)	Lenguaje técnico básico y descripciones generales, con omisiones menores. (1pt)	Lenguaje técnico limitado, con descripciones incompletas o poco claras. (0.5pt)	Lenguaje técnico inadecuado o descripciones confusas y deficientes. (0pt)
+Nota: Propiedad intelectual
+Este proyecto se basa en la investigación y el conocimiento adquirido por los estudiantes como parte de su formación en ciberseguridad. Se espera que todos los contenidos sean originales y reflejen el esfuerzo y la comprensión personal.
+
+Cualquier referencia o cita a fuentes externas, ya sea en formato impreso o digital, debe ser debidamente atribuida y citada siguiendo las normas de citación académica correspondientes. El plagio, que incluye la copia no atribuida de contenido de fuentes externas, está estrictamente prohibido y será sancionado de acuerdo con las políticas académicas del centro educativo.
+
+ Volver al principio
+Anterior
+Proyecto 2
+Siguiente
+Proyecto 4
+Contenido generado por el equipo educativo de ciberseguridad del IES Rafael Alberti
+Made with Material for MkDocs
